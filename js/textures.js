@@ -84,7 +84,8 @@ window.LSC = window.LSC || {};
         g.fillStyle = '#d8d6cc';
         for (let m = 1; m < 4; m++) g.fillRect(x0 + m * PPM - 1, y0, 2, 2.45 * PPM);
         g.fillRect(x0, y0 + 1.2 * PPM, bw * PPM, 2);
-        // fin
+        // Paired window bays between structural fins.
+        if (bx % 2) continue;
         g.fillStyle = '#f4f2ea';
         g.fillRect(x0, y0, 0.35 * PPM, fh * PPM);
         g.fillStyle = 'rgba(0,0,0,0.12)';
@@ -95,7 +96,25 @@ window.LSC = window.LSC || {};
     return { map: toTex(c), w: bw * nx, h: fh * ny };
   };
 
-  /* Inner gallery wall (behind the open corridors): cream wall, classroom doors,
+  // Cool reflections across the corridor glazing, with slight pane-to-pane tint changes.
+  lib.corridorGlass = function () {
+    const [c, g] = canvas(512, 128);
+    const gradient = g.createLinearGradient(0, 0, 0, c.height);
+    gradient.addColorStop(0, '#34434b');
+    gradient.addColorStop(0.28, '#6d949e');
+    gradient.addColorStop(0.72, '#537581');
+    gradient.addColorStop(1, '#3e5258');
+    g.fillStyle = gradient;
+    g.fillRect(0, 0, c.width, c.height);
+    const r = rng(1982);
+    for (let i = 0; i < 8; i++) {
+      g.fillStyle = r() < 0.5 ? 'rgba(20,30,38,0.16)' : 'rgba(201,224,232,0.08)';
+      g.fillRect(i * 64, 0, 64, c.height);
+    }
+    return { map: toTex(c), w: 8, h: 1 };
+  };
+
+  /* Inner gallery wall (behind the corridors): cream wall, classroom doors,
      high windows. 4 m bays x 3.5 m floors. */
   lib.gallery = function () {
     const bw = 4, fh = 3.5, nx = 8, ny = 2;
@@ -244,7 +263,7 @@ window.LSC = window.LSC || {};
       g.closePath();
     }
     // tartan
-    stadium(T.R); g.fillStyle = '#b4493b'; g.fill();
+    stadium(T.R); g.fillStyle = '#953b34'; g.fill();
     const r = rng(30);
     for (let i = 0; i < 30000; i++) { g.fillStyle = `rgba(${r() < 0.5 ? 90 : 220},40,30,0.08)`; g.fillRect(r() * W, r() * H, 2, 2); }
     // lane lines
@@ -253,12 +272,12 @@ window.LSC = window.LSC || {};
     // inner field: red D zones, then the turf rectangle clipped to the inner kerb
     const Rin = T.R - 1.0 - 6 * 1.22 - 0.2;
     g.save(); stadium(Rin); g.clip();
-    g.fillStyle = '#b04637'; g.fillRect(0, 0, W, H);
-    g.fillStyle = '#3f7d36';
+    g.fillStyle = '#923730'; g.fillRect(0, 0, W, H);
+    g.fillStyle = '#395e2e';
     g.fillRect(px(T.fx0), pz(T.fz0), (T.fx1 - T.fx0) * sx, (T.fz1 - T.fz0) * sz);
     // mowing stripes
     for (let i = 0; i < 12; i++) {
-      g.fillStyle = i % 2 ? 'rgba(255,255,255,0.035)' : 'rgba(0,0,0,0.035)';
+      g.fillStyle = i % 2 ? 'rgba(255,255,255,0.012)' : 'rgba(0,0,0,0.012)';
       const w = (T.fx1 - T.fx0) / 12;
       g.fillRect(px(T.fx0 + i * w), pz(T.fz0), w * sx, (T.fz1 - T.fz0) * sz);
     }

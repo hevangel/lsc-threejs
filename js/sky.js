@@ -60,7 +60,7 @@ window.LSC = window.LSC || {};
       this.dome.renderOrder = -1;
       scene.add(this.dome);
 
-      this.hemi = new THREE.HemisphereLight(0xcfe0f2, 0x7a7564, 0.75);
+      this.hemi = new THREE.HemisphereLight(0xcfe0f2, 0x7a7564, 0.55);
       scene.add(this.hemi);
       this.sun = new THREE.DirectionalLight(0xfff4e2, 1.25);
       this.sun.castShadow = true;
@@ -68,10 +68,10 @@ window.LSC = window.LSC || {};
       sc.left = -190; sc.right = 190; sc.top = 190; sc.bottom = -190; sc.near = 10; sc.far = 900;
       this.sun.shadow.mapSize.set(4096, 4096);
       this.sun.shadow.bias = -0.0004;
-      this.sun.shadow.normalBias = 0.4;
+      this.sun.shadow.normalBias = 0.065;
       scene.add(this.sun);
       scene.add(this.sun.target);
-      scene.fog = new THREE.Fog(0xd3e0ea, 1200, 13000);
+      scene.fog = new THREE.Fog(0xd3e0ea, 160, 1900);
       this.setSun(215, 58);
     }
     /* azimuth: compass degrees the sun is IN (180 = due south), elevation deg */

@@ -8,7 +8,7 @@
  * against the nadir drone frames and ground photos.
  *   world x = gx - 130,  world z = 260 - gy   (gx/gy = reference/data grid)
  *
- * Main block: a ring of seven-to-eight storey classroom wings (pinwheel corners —
+ * Main block: a ring of five classroom floors above an open storey (pinwheel corners —
  * each wing runs a little past its corner, see ring()) around a void holding the
  * LOWER quadrangle (slate paving, planters, tables) to the west and, a half level
  * up behind a retaining wall, the UPPER quadrangle (basketball court) to the
@@ -22,7 +22,7 @@
 window.LSC = window.LSC || {};
 
 (function () {
-  const F0 = 8.5, FH = 3.5, NF = 7, ROOF = F0 + NF * FH; // 33 m
+  const F0 = LSC.Terrain.TERRACE, ROOF = 33;
   const RING = { x1: -66, x2: 18, z1: -57, z2: 4 };
   const VOID = { x1: -49, x2: 2, z1: -43, z2: -12 };
   const GD = 2.2; // gallery depth
@@ -54,25 +54,35 @@ window.LSC = window.LSC || {};
   // Levels (LandsD DTM, see terrain.js): the track terrace is y 0; the La Salle
   // Road terrace that carries the ring, pool and garden is y 8.5 (= F0), so the
   // south face shows G + 1/F below it while the void shows an open ground floor
-  // plus six gallery floors above the lower quad (video A 22 s, video B 19 s).
-  const GL = LSC.Terrain.TERRACE;     // lower quad, pool deck, garden, driveway
+  // plus five gallery floors above the lower quad (video A 22 s, video B 19 s).
+  const GL = F0;     // lower quad, pool deck, garden, driveway
   const EY = LSC.Terrain.EAST;        // east games courts
   const STAND_Y = 4.5;                // 1/F stand slab on the track side
   // Upper quad: a half-level (~1.8 m, ten steps, video B 0:24 / 0:33, video A 0:48) above
   // the lower quad. Its colonnade still has full headroom, so the void's ground storey is
-  // tall (~5 m over the lower quad) and the six gallery floors above it are ~3.25 m apart.
+  // tall (~5 m over the lower quad) and the five gallery floors above it are ~3.9 m apart.
   const COURT_Y = GL + 1.8;
-  const GALLERY0 = COURT_Y + 3.2, GFH = (ROOF - GALLERY0) / 6;
+  const FLOORS = 5, GALLERY0 = COURT_Y + 3.2, FH = (ROOF - GALLERY0) / FLOORS;
+
+  const SLAB = 0.62, SILL = 0.98, HEAD = 0.38;
+  const PANE_H = FH - SLAB - SILL - HEAD;
 
   function mats() {
     const D = LSC.Geo.defMat;
     D('classroom', { tex: 'classroom', y0: F0 });
+    // The classroom texture repeats every four floors.
+    const windows = { tex: 'classroom', y0: GALLERY0, th: 4 * FH };
+    D('ringWindows', windows);
+    D('southWindows', { ...windows, u0: SW.x2 - 0.175 });
     D('gallery', { tex: 'gallery', y0: F0 });
-    D('galleryV', { tex: 'gallery', y0: GALLERY0 - GFH, th: 2 * GFH }); // void faces, 3.25 m floors
+    D('galleryV', { tex: 'gallery', color: 0x858783, y0: GALLERY0 - FH, th: 2 * FH });
+    D('corridorGlass', { tex: 'corridorGlass', transparent: true, opacity: 0.76,
+      double: true, noShadow: true, emissive: 0x203039 });
+    D('windowFrame', { color: 0xd0d4d1, noShadow: true });
     D('white', { color: 0xf0eee6 });
     D('cream', { color: 0xe2dcc8 });
     D('darkcap', { color: 0x4b4e50 });
-    D('roof', { tex: 'roof' });
+    D('roof', { tex: 'roof', color: 0xa09e9b });
     D('parapet', { color: 0xc4c2b8 });
     D('green', { color: 0x2c6a52 });
     D('greyPod', { tex: 'podiumGrey', y0: 0 });
@@ -81,7 +91,7 @@ window.LSC = window.LSC || {};
     D('railPanel', { color: 0xd8dde0, transparent: true, opacity: 0.5, double: true, noShadow: true });
     D('fence', { color: 0x5f6b62, transparent: true, opacity: 0.35, double: true, noShadow: true });
     D('tiles', { tex: 'tiles' });
-    D('slate', { tex: 'slate' });
+    D('slate', { tex: 'slate', color: 0xb4b1ab });
     D('grass', { tex: 'grass' });
     D('redcourt', { tex: 'redcourt' });
     D('asphalt', { tex: 'asphalt' });
@@ -147,11 +157,18 @@ window.LSC = window.LSC || {};
       B.geom('granite', g, new THREE.Matrix4().setPosition(x + (ox || 0), y0 + y, z + (oz || 0)));
     };
     lathe([[0.55, 0], [0.45, 0.4], [0.7, 0.7], [1.15, 1.0], [1.25, 1.5], [1.1, 1.75], [0, 1.75]], 1.1);
-    for (const [sx, sz] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+    for (const [sx, sz] of [[-1.28, 0], [1.28, 0], [0, -1.28], [0, 1.28]]) {
       B.box('granite', x + sx * 1.05 - 0.28, y0 + 1.1, z + sz * 1.05 - 0.28, x + sx * 1.05 + 0.28, y0 + 3.0, z + sz * 1.05 + 0.28, { solid: false });
       lathe([[0.25, 0], [0.18, 0.25], [0, 0.45]], 3.0, sx * 1.05, sz * 1.05);
     }
-    lathe([[0.6, 0], [0.5, 0.5], [0.3, 1.0], [0, 1.5]], 2.85);
+    lathe([[1.1, 0], [1.34, 0.08], [1.34, 0.18], [0.92, 0.23], [0.78, 0.35], [0, 0.35]], 2.61);
+    const flame = new THREE.LatheGeometry([
+      [0, 0], [0.41, 0.08], [0.46, 0.35], [0.32, 0.63], [0.24, 0.84], [0.18, 1.04], [0, 1.32],
+    ].map(([r, h]) => new THREE.Vector2(r, h)), 16);
+    const pos = flame.attributes.position;
+    for (let i = 0; i < pos.count; i++) pos.setX(i, pos.getX(i) + 0.16 * Math.sin(4 * pos.getY(i)));
+    flame.computeVertexNormals();
+    B.geom('granite', flame, new THREE.Matrix4().setPosition(x, y0 + 2.96, z));
   }
   function goal(B, x, z, dir) {
     const d = 1.8 * dir, w = 3.66, h = 2.44;
@@ -162,13 +179,14 @@ window.LSC = window.LSC || {};
   }
   function railing(B, x1, z1, x2, z2, y, h) {
     h = h || 1.1;
-    const t = 0.05;
-    if (Math.abs(x2 - x1) > Math.abs(z2 - z1)) {
-      B.box('railPanel', x1, y + 0.1, z1 - 0.01, x2, y + h - 0.08, z1 + 0.01, { solid: false });
-      B.box('white', x1, y + h - 0.08, z1 - t, x2, y + h, z1 + t, { solid: false });
-    } else {
-      B.box('railPanel', x1 - 0.01, y + 0.1, z1, x1 + 0.01, y + h - 0.08, z2, { solid: false });
-      B.box('white', x1 - t, y + h - 0.08, z1, x1 + t, y + h, z2, { solid: false });
+    const count = Math.ceil(Math.hypot(x2 - x1, z2 - z1) / 0.19);
+    const alongX = z1 === z2;
+    const dx = alongX ? 0 : 0.05, dz = alongX ? 0.05 : 0;
+    B.box('white', x1 - dx, y + h - 0.08, z1 - dz, x2 + dx, y + h, z2 + dz, { solid: false });
+    for (let i = 0; i <= count; i++) {
+      const x = x1 + (x2 - x1) * i / count, z = z1 + (z2 - z1) * i / count;
+      const r = i % 8 ? 0.017 : 0.035;
+      B.box('metal', x - r, y, z - r, x + r, y + h - 0.08, z + r, { solid: false, skip: 'tb' });
     }
   }
   function acUnits(B, x, z, nx, nz) {
@@ -213,18 +231,17 @@ window.LSC = window.LSC || {};
   function ring(B) {
     const R = RING, V = VOID;
     const cS = V.z2 + GD, cN = V.z1 - GD, cW = V.x1 - GD, cE = V.x2 + GD;
-    const outer = { side: 'classroom', top: 'roof', bottom: 'white' };
-
-    // Wing cores. Their ground storey around the void is OPEN (video B 0:94–1:00 and
-    // 2:06–2:13: the drone flies under column-lined covered walkways): the north wing
-    // is pilotis right through to the pool deck west of the pool's east block, the
-    // east wing right through to the east games courts (picnic tables), the west and
-    // south wings have a 6 m colonnade along the void with rooms behind it.
+    // Film B 0:24–0:33 and 1:24: the court storey is open under the wings.
     const OT = GALLERY0 - 0.35;                     // underside of the first gallery slab
     const lowFloor = (x) => (x < STEP_X ? GL : COURT_Y);
-    B.box({ n: 'classroom', s: 'galleryV', e: 'classroom', w: 'classroom', top: 'roof', bottom: 'white' }, R.x1, OT, R.z1, EW, ROOF, cN);
-    B.box({ w: 'classroom', e: 'galleryV', top: 'roof', bottom: 'white', side: 'classroom' }, R.x1, OT, cN, cW, ROOF, cS, { skip: 'ns' });
-    B.box({ e: 'classroom', w: 'galleryV', top: 'roof', bottom: 'white', side: 'classroom' }, cE, OT, cN, EW, ROOF, cS, { skip: 'ns' });
+    // End the window texture at the first gallery, leaving a solid slab edge below it.
+    function wing(mat, x1, soffit, z1, x2, z2, skip = '') {
+      B.box('white', x1, soffit, z1, x2, GALLERY0, z2, { skip: skip + 't' });
+      B.box(mat, x1, GALLERY0, z1, x2, ROOF, z2, { skip: skip + 'b' });
+    }
+    wing({ n: 'ringWindows', s: 'galleryV', e: 'ringWindows', w: 'ringWindows', top: 'roof' }, R.x1, OT, R.z1, EW, cN);
+    wing({ w: 'ringWindows', e: 'galleryV', top: 'roof', side: 'ringWindows' }, R.x1, OT, cN, cW, cS, 'ns');
+    wing({ e: 'ringWindows', w: 'galleryV', top: 'roof', side: 'ringWindows' }, cE, OT, cN, EW, cS, 'ns');
     // plinths up to each open floor (lower quad level W of the retaining wall, court level E)
     B.box({ side: 'darkGrey', top: 'tiles' }, R.x1, 0, R.z1, STEP_X, GL, cS, { skip: 't' }); // terrace pad shows on top
     B.box({ side: 'darkGrey', top: 'tiles' }, STEP_X, 0, R.z1, EW, COURT_Y, cN, { skip: 'w' });
@@ -232,17 +249,17 @@ window.LSC = window.LSC || {};
     B.box({ side: 'darkGrey', top: 'tiles' }, V.x2, 0, cN, cE, COURT_Y, cS, { skip: 'ewns' });
     B.box({ side: 'darkGrey', top: 'tiles' }, STEP_X, GL, cN, V.x2, COURT_Y, V.z1, { skip: 'ens' });
     B.box({ side: 'darkGrey', top: 'tiles' }, STEP_X, GL, V.z2, V.x2, COURT_Y, cS, { skip: 'ens' });
-    // enclosed ground-storey rooms: NE corner behind the pool's east block, and the
-    // rooms behind the west / south colonnades
-    B.box({ side: 'gallery', top: 'white' }, -15, COURT_Y, R.z1, EW, OT, cN - 5, { skip: 't' });
-    B.box({ side: 'gallery', top: 'white' }, R.x1, GL, cN, cW - 6, OT, cS, { skip: 't' });
-    // columns of the open ground storey (≈ 7 m grid)
+    // Carry the raised floor across the gap to the east games courts.
+    B.box({ side: 'darkGrey', top: 'tiles' }, EW, GL, R.z1, 20, COURT_Y, cS);
     const col = (x, z, y0) => B.box('white', x - 0.4, y0, z - 0.4, x + 0.4, OT, z + 0.4);
-    for (let x = R.x1 + 1; x <= -15; x += 7) { col(x, R.z1 + 0.6, GL); col(x, (R.z1 + cN) / 2, lowFloor(x)); }
-    for (let x = R.x1 + 1; x < EW; x += 7) col(x, cN - 0.4, lowFloor(x));
+    for (let x = R.x1 + 1; x < EW; x += 7) {
+      col(x, R.z1 + 0.6, lowFloor(x));
+      col(x, (R.z1 + cN) / 2, lowFloor(x));
+      col(x, cN - 0.4, lowFloor(x));
+    }
     for (let z = cN + 3; z < cS; z += 7) {
-      col(cW - 0.4, z, GL); col(cE + 0.4, z, COURT_Y);
-      col((cE + EW) / 2, z, COURT_Y); col(EW - 0.6, z, COURT_Y);
+      col(R.x1 + 0.6, z, GL); col((R.x1 + cW) / 2, z, GL); col(cW - 0.4, z, GL);
+      col(cE + 0.4, z, COURT_Y); col((cE + EW) / 2, z, COURT_Y); col(EW - 0.6, z, COURT_Y);
     }
     // a few picnic tables under the east wing (video B 2:06)
     for (const [tx, tz] of [[9, -36], [9, -28], [9, -20], [13, -32], [13, -24]]) {
@@ -255,9 +272,9 @@ window.LSC = window.LSC || {};
     // slabs with railings on every classroom floor along one face. `face` names that
     // face; `from`/`to` trim the balcony run where it meets the neighbouring wing.
     function arm(x1, z1, x2, z2, y0, skip, face, from, to) {
-      B.box({ side: 'classroom', top: 'roof', bottom: 'white' }, x1, y0, z1, x2, ROOF, z2, { skip });
-      for (let k = 1; k < NF; k++) {
-        const y = F0 + k * FH;
+      wing({ side: 'ringWindows', s: face === 'e' ? 'white' : face === 'n' ? 'southWindows' : 'ringWindows', top: 'roof' }, x1, y0, z1, x2, z2, skip);
+      for (let k = 0; k < FLOORS; k++) {
+        const y = GALLERY0 + k * FH;
         const S = { top: 'tiles', side: 'white', bottom: 'white' };
         if (face === 's') { B.box(S, from, y - 0.3, z2, to, y, z2 + 1.6); railing(B, from, z2 + 1.6, to, z2 + 1.6, y); }
         if (face === 'n') { B.box(S, from, y - 0.3, z1 - 1.6, to, y, z1); railing(B, from, z1 - 1.6, to, z1 - 1.6, y); }
@@ -267,56 +284,91 @@ window.LSC = window.LSC || {};
       B.box({ top: 'roof', side: 'darkcap', bottom: 'darkcap' }, x1 - 0.6, ROOF - 0.9, z1 - 0.6, x2 + 0.6, ROOF + 0.25, z2 + 0.6, { skip: '' });
     }
     // NW: north wing carried west over the garden, balconies on the south face
-    arm(NW.x1, NW.z1, R.x1, NW.z2, 0, 'e', 's', NW.x1, R.x1);
-    B.box('white', NW.x1, F0, NW.z2, R.x1, F0 + 0.35, NW.z2 + 3.2); // canopy over the garden
+    arm(NW.x1, NW.z1, R.x1, NW.z2, OT, 'e', 's', NW.x1, R.x1);
+    for (const x of [NW.x1 + 1, R.x1 - 1]) {
+      col(x, NW.z1 + 1, GL); col(x, NW.z2 - 1, GL);
+    }
     // NE: east wing carried north, balconies on the west face over the pool's east block
-    arm(NE.x1, NE.z1, NE.x2, R.z1, COURT_Y, 's', 'w', NE.z1, R.z1);
+    arm(NE.x1, NE.z1, NE.x2, R.z1, OT, 's', 'w', NE.z1, R.z1);
     B.box({ side: 'darkGrey', top: 'tiles' }, NE.x1, 0, NE.z1, NE.x2, COURT_Y, R.z1, { skip: 's' });
+    for (const x of [NE.x1 + 1, NE.x2 - 1]) col(x, NE.z1 + 1, COURT_Y);
     // SE: south wing carried east; below F0 it shares the south wing's podium and stand
     // (built with the south facade), balconies on the north face over the east courts
-    arm(EW, SE.z1, SE.x2, R.z2, F0, 'w', 'n', EW + 0.6, SE.x2);
+    arm(EW, SE.z1, SE.x2, R.z2, OT, 'w', 'n', EW + 0.6, SE.x2);
     // SW: west wing carried south past the south face, on columns over the podium
     // lawn; balconies on the east face over the stands, crest on its south end wall
-    arm(SW.x1, cS, SW.x2, SW.z2, 12, 'n', 'e', 4.8, SW.z2);
-    // South wing above the podium (x from the crest tower to the east end); its void
-    // storey is a 6 m colonnade between the west and east wings, rooms behind
-    B.box({ s: 'classroom', n: 'galleryV', e: 'classroom', w: 'classroom', top: 'roof', bottom: 'white' }, -52, OT, cS, R.x2, ROOF, R.z2);
-    B.box({ s: 'classroom', side: 'gallery', top: 'white' }, -52, F0, cS + 6, R.x2, OT, R.z2, { skip: 't' });
-    B.box({ side: 'gallery', top: 'white' }, cE, F0, cS, R.x2, OT, cS + 6, { skip: 'ts' });
-    B.box({ side: 'darkGrey', top: 'tiles' }, STEP_X, F0, cS, cE, COURT_Y, cS + 6, { skip: 's' });
-    for (let x = cW + 3; x < cE; x += 7) col(x, cS + 0.4, lowFloor(x));
+    const crestSoffit = GL + 3.5;
+    arm(SW.x1, cS, SW.x2, SW.z2, crestSoffit, 'n', 'e', 4.8, SW.z2);
+    // The covered south walk continues from both quadrangles to the track parapet.
+    wing({ s: 'southWindows', n: 'galleryV', e: 'ringWindows', w: 'ringWindows', top: 'roof' }, SW.x2, OT, cS, EW, R.z2);
+    B.box({ side: 'green', top: 'tiles', bottom: 'white' }, SW.x2, GL - 0.3, -4, SE.x2, GL, R.z2);
+    B.box({ side: 'green', top: 'tiles' }, STEP_X, GL, cS, SE.x2, COURT_Y, R.z2, { skip: 'b' });
+    for (let x = SW.x2 + 1; x < SE.x2; x += 8) {
+      col(x, cS + 0.4, lowFloor(x));
+      col(x, -3, lowFloor(x));
+      col(x, R.z2 - 0.5, lowFloor(x));
+    }
+    col(SE.x2 - 0.6, R.z2 - 0.5, COURT_Y);
+    railing(B, SW.x2, R.z2, STEP_X, R.z2, GL);
+    railing(B, STEP_X, R.z2, SE.x2, R.z2, COURT_Y);
     // South wing ground + first floor (rooms behind the open stand)
-    B.box({ side: 'greyPod', n: 'gallery', top: 'white' }, -52, 0, cS, SE.x2, F0, -4);
-    B.box('darkGrey', -52, STAND_Y, -4, SE.x2, F0, -2, { skip: 'b' });
-    // under-tower recess + west part of the south wing at podium level
-    B.box('darkGrey', -65, 8, -9.5, -53, 12, 2, { skip: 'b' });
-    B.box({ side: 'gallery', top: 'white' }, R.x1, 0, cS, -52, 8, -6);
+    B.box({ side: 'greyPod', n: 'gallery', top: 'white' }, SW.x2, 0, cS, SE.x2, F0, -4, { skip: 't' });
+    B.box('darkGrey', -52, STAND_Y, -4, SE.x2, F0 - 0.3, -2, { skip: 'b' });
+    // Continue the garden terrace under the crest wall.
+    B.box({ side: 'greyPod', top: 'tiles' }, R.x1, 0, cS, SW.x2, GL, -6, { skip: 't' });
+    for (const x of [-63.5, -54.5])
+      B.box('white', x - 0.5, GL, -6.5, x + 0.5, crestSoffit, -5.5);
 
-    // Galleries around the void: slab edges each floor, railings, columns
-    const levels = [];
-    for (let k = 0; k <= 6; k++) levels.push(GALLERY0 + k * GFH);
-    for (const y of levels) {
-      const t = 0.35, top = y === ROOF;
+    // Film A 0:22 and B 1:25–1:32: a continuous glazed wall behind the slab lip.
+    function corridor(x1, z1, x2, z2, y) {
+      const alongX = z1 === z2;
+      const length = alongX ? x2 - x1 : z2 - z1;
+      const count = Math.round(length / 0.95);
+      const sill = y + SILL, head = sill + PANE_H;
+      function strip(key, a, b, bottom, top, depth, opts) {
+        if (alongX) B.box(key, x1 + a, bottom, z1 - depth, x1 + b, top, z1 + depth, opts);
+        else B.box(key, x1 - depth, bottom, z1 + a, x1 + depth, top, z1 + b, opts);
+      }
+      strip('white', 0, length, y, sill, 0.12);
+      strip('darkcap', 0, length, head, y + FH - SLAB, 0.12);
+      // A single double-sided sheet avoids blending two surfaces per pane.
+      const end = [x2, sill, z2], start = [x1, sill, z1];
+      B.decal('corridorGlass', [start, end, [x2, head, z2], [x1, head, z1]],
+        alongX ? [0, 0, 1] : [-1, 0, 0]);
+      strip('corridorGlass', 0, length, sill, head, 0.035, { skip: 'tnsewb' });
+      for (const h of [sill, sill + 0.46, head])
+        strip('windowFrame', 0, length, h - 0.035, h + 0.035, 0.055, { solid: false });
+      for (let i = 0; i <= count; i++) {
+        const u = length * i / count, r = i % 4 === 0 ? 0.052 : 0.028;
+        strip('windowFrame', u - r, u + r, sill, head, 0.06, { solid: false, skip: 'tb' });
+      }
+    }
+    const inset = 0.28;
+    const west = V.x1 - inset, east = V.x2 + inset, north = V.z1 - inset, south = V.z2 + inset;
+    // The ground-level colonnade stays open below the first gallery.
+    for (let k = 0; k <= FLOORS; k++) {
+      const t = SLAB, top = k === FLOORS;
+      const y = top ? ROOF : GALLERY0 + k * FH;
       const mat = top ? { top: 'roof', side: 'white', bottom: 'white' } : { top: 'tiles', side: 'white', bottom: 'white' };
       B.box(mat, cW, y - t, V.z2, cE, y, cS);      // south gallery
       B.box(mat, cW, y - t, cN, cE, y, V.z1);      // north gallery
       B.box(mat, cW, y - t, V.z1, V.x1, y, V.z2);  // west gallery
       B.box(mat, V.x2, y - t, V.z1, cE, y, V.z2);  // east gallery
       if (!top) {
-        railing(B, V.x1, V.z2, V.x2, V.z2, y);
-        railing(B, V.x1, V.z1, V.x2, V.z1, y);
-        railing(B, V.x1, V.z1, V.x1, V.z2, y);
-        railing(B, V.x2, V.z1, V.x2, V.z2, y);
+        corridor(west, north, east, north, y);
+        corridor(west, south, east, south, y);
+        corridor(west, north, west, south, y);
+        corridor(east, north, east, south, y);
       }
     }
-    // white floor-edge bands on the void face (seen in every courtyard shot)
+    // Columns recessed behind the gallery edge (seen in every courtyard shot)
     for (let x = V.x1; x <= V.x2 + 0.01; x += (V.x2 - V.x1) / 12) {
-      B.box('white', x - 0.22, GL, V.z2 - 0.22, x + 0.22, ROOF, V.z2 + 0.22);
-      B.box('white', x - 0.22, GL, V.z1 - 0.22, x + 0.22, ROOF, V.z1 + 0.22);
+      B.box('white', x - 0.22, GALLERY0, V.z2 + 1.45, x + 0.22, ROOF, V.z2 + 1.89);
+      B.box('white', x - 0.22, GALLERY0, V.z1 - 1.89, x + 0.22, ROOF, V.z1 - 1.45);
     }
     for (let z = V.z1 + (V.z2 - V.z1) / 8; z < V.z2 - 0.01; z += (V.z2 - V.z1) / 8) {
-      B.box('white', V.x1 - 0.22, GL, z - 0.22, V.x1 + 0.22, ROOF, z + 0.22);
-      B.box('white', V.x2 - 0.22, GL, z - 0.22, V.x2 + 0.22, ROOF, z + 0.22);
+      B.box('white', V.x1 - 1.89, GALLERY0, z - 0.22, V.x1 - 1.45, ROOF, z + 0.22);
+      B.box('white', V.x2 + 1.45, GALLERY0, z - 0.22, V.x2 + 1.89, ROOF, z + 0.22);
     }
 
     // Quadrangle floors (the void below GL is solid podium)
@@ -342,11 +394,18 @@ window.LSC = window.LSC || {};
       B.box('metal', cx - 0.1, COURT_Y, cz + s * 1.2 - 0.1, cx + 0.1, COURT_Y + 3.4, cz + s * 1.2 + 0.1);
       B.box('white', cx - 0.9, COURT_Y + 2.9, cz - 0.03, cx + 0.9, COURT_Y + 3.95, cz + 0.03, { solid: false });
     }
+    const shrub = new THREE.IcosahedronGeometry(0.65, 1);
     // lower quadrangle: planters (green beds with orange kerbs), tables, trees
     const planters = [[-44, -38], [-37, -38], [-30, -38], [-44, -30], [-30, -30]];
     for (const [px, pz] of planters) {
       B.box('planter', px - 1.6, GL, pz - 1.6, px + 1.6, GL + 0.5, pz + 1.6, { skip: 't' });
       B.flat('grass', px - 1.4, pz - 1.4, px + 1.4, pz + 1.4, GL + 0.5);
+      for (let i = 0; i < 7; i++) {
+        const a = i * 2 * Math.PI / 7;
+        B.geom(i % 3 ? 'treeDark' : 'tree', shrub, new THREE.Matrix4()
+          .makeScale(1, 0.6 + i * 0.06, 1)
+          .setPosition(px + 0.8 * Math.cos(a), GL + 0.7, pz + 0.8 * Math.sin(a)));
+      }
     }
     for (const [ux, uz] of [[-42, -22], [-36, -19], [-30, -23], [-25, -17], [-40, -15], [-26, -27]]) umbrellaTable(B, ux, uz, GL);
     for (const [tx, tz] of [[-45, -17], [-23, -36], [-44, -24]]) tree(B, tx, tz, 0.55, true, GL);
@@ -373,23 +432,30 @@ window.LSC = window.LSC || {};
     B.box({ top: 'concrete', side: 'white', bottom: 'white' }, SX1, STAND_Y - 0.35, -4, SX2, STAND_Y, 8.7);
     for (let i = 0; i < 4; i++) B.box('concrete', SX1, STAND_Y, -2 + i * 2, SX2, STAND_Y + 0.45 * (4 - i), -2 + (i + 1) * 2);
     B.box('green', SX1, STAND_Y, 8.4, SX2, STAND_Y + 1.15, 8.75);
+    railing(B, SX1, 8.65, SX2, 8.65, STAND_Y + 1.15, 0.65);
+    for (let i = 0; i < 4; i++) {
+      const y = STAND_Y + 0.45 * (4 - i), z = i * 2 - 0.85;
+      for (let x = SX1 + 1; x < SX2 - 6; x += 8)
+        B.box('blueSeat', x, y, z, x + 6, y + 0.32, z + 0.5);
+    }
     // second-floor deep fascia (upper green band) under the slab
     B.box('green', SX1, F0 - 1.15, 4, SX2, F0, 6.3);
     for (let x = SX1 + 2; x < SX2; x += 8) B.box('white', x - 0.3, STAND_Y, 5.6, x + 0.3, F0 - 1.15, 6.2);
     // vertical fins + thin sun ledges on the classroom floors
-    for (let x = SX1; x <= SX2 + 0.01; x += 4) B.box('white', x - 0.15, F0, 4, x + 0.15, ROOF - 0.9, 4.75);
-    for (let k = 0; k < NF; k++) {
-      const y = F0 + k * FH + 1.05;
-      B.box('white', SX1, y - 0.1, 4, SX2, y + 0.02, 4.5, { solid: false });
+    for (let x = SX1; x <= SX2 + 0.01; x += 8) B.box('white', x - 0.26, F0, 4, x + 0.26, ROOF - 0.9, 5.2);
+    B.box('white', SX1, OT, R.z2, SX2, GALLERY0, R.z2 + 0.5, { solid: false });
+    for (let k = 0; k < FLOORS; k++) {
+      const y = GALLERY0 + k * FH + 1.05;
+      B.box('white', SX1, y - 0.21, 4, SX2, y + 0.02, 4.95, { solid: false });
     }
     // ground-level bleachers along the track
     for (let i = 0; i < 3; i++) B.box({ top: 'seat', side: 'metal' }, SX1 + 3, 0, 9 + i * 0.75, SX2 - 6, 0.45 * (3 - i), 9.75 + i * 0.75, { solid: i === 0 });
 
     // ---- SW arm (built in ring()): columns under it and the crest on its south end ----
-    for (const x of [-63.5, -54.5]) B.box('white', x - 0.7, 0, 7.7, x + 0.7, 12, 9.1);
+    // The two supports sit behind the grey podium edge (film A, 0:06).
+    for (const x of [-63.5, -54.5]) B.box('white', x - 0.5, GL, 7.6, x + 0.5, crestSoffit, 8.6);
     // crest high on the south end wall, on a white panel, just under the roof cap (photos)
-    B.box('white', -64.2, 21.4, 9.5, -53.8, 32.1, 9.65);
-    B.decal('crest', [[-63.4, 22.2, 9.7], [-54.6, 22.2, 9.7], [-54.6, 31.5, 9.7], [-63.4, 31.5, 9.7]], [0, 0, 1]);
+    B.decal('crest', [[-63.4, 22.2, 9.53], [-54.6, 22.2, 9.53], [-54.6, 31.5, 9.53], [-63.4, 31.5, 9.53]], [0, 0, 1]);
 
     // ---- East of the SE arm a two-storey podium with green bands carries the east games
     // courts (y EY) along the track, low stands at its foot (video A 1:45, birds-eye rendering) ----
@@ -403,7 +469,8 @@ window.LSC = window.LSC || {};
     // ---- Grey podium west of the crest tower: retains the terrace, lawn on top ----
     B.box({ side: 'greyPod', top: 'concrete' }, -80, 0, -6, -52, GL, 9);
     B.flat('grass', -78, -4, -67, 7, GL + 0.03);
-    railing(B, -80, 9, -52, 9, GL);
+    railing(B, -80, 9, SW.x1, 9, GL);
+    B.box('darkGrey', SW.x1, GL - 1.3, 8.7, SW.x2, GL + 0.35, 9.1);
     // white pergola frame on the podium's west end (seen from the track)
     for (let i = 0; i < 5; i++) B.box('white', -79.5 + i * 1.6, GL, 6, -79.3 + i * 1.6, GL + 2.5, 9, { solid: false });
   }
@@ -449,11 +516,31 @@ window.LSC = window.LSC || {};
     const lawn = [];
     for (let i = 0; i < 24; i++) { const a = i / 24 * Math.PI * 2; lawn.push([cx + Math.cos(a) * 5.5, cz + Math.sin(a) * 5.5]); }
     polyFlat(B, 'grass', lawn, 0.05);
-    B.box('concrete', cx - 1.3, 0, cz - 1.3, cx + 1.3, 2.4, cz + 1.3);
-    B.box('statue', cx - 0.5, 2.4, cz - 0.45, cx + 0.5, 4.0, cz + 0.45);
-    B.box('statue', cx - 0.35, 4.0, cz - 0.3, cx + 0.35, 4.9, cz + 0.3);
-    B.geom('statue', new THREE.SphereGeometry(0.28, 10, 8), new THREE.Matrix4().setPosition(cx, 5.15, cz));
-    B.box('statue', cx + 0.5, 2.4, cz - 0.25, cx + 1.0, 3.4, cz + 0.25); // the child beside him
+    // Stepped pedestal and three figures facing the road (video A 2:48–2:57).
+    for (let i = 0; i < 4; i++) {
+      const r = 2.2 - i * 0.3;
+      B.box('granite', cx - r, i * 0.16, cz - r, cx + r, (i + 1) * 0.16, cz + r);
+    }
+    B.box('concrete', cx - 1, 0.64, cz - 1, cx + 1, 2.3, cz + 1);
+    B.box('granite', cx - 1.18, 2.3, cz - 1.18, cx + 1.18, 2.5, cz + 1.18);
+    function figure(x, z, scale) {
+      const robe = new THREE.LatheGeometry([
+        [0.48, 0], [0.39, 0.9], [0.3, 1.55], [0.43, 2.04], [0.34, 2.2], [0.14, 2.32], [0.14, 2.45],
+      ].map(([r, h]) => new THREE.Vector2(r, h)), 16);
+      B.geom('statue', robe, new THREE.Matrix4().makeScale(0.8 * scale, scale, scale).setPosition(x, 2.5, z));
+      B.geom('statue', new THREE.SphereGeometry(0.27, 14, 10), new THREE.Matrix4()
+        .makeScale(scale, scale * 1.2, scale).setPosition(x - 0.06 * scale, 2.5 + 2.62 * scale, z));
+      for (const side of [-1, 1]) {
+        const sleeve = new THREE.CylinderGeometry(0.15, 0.12, 0.85, 10);
+        sleeve.rotateZ(-0.5);
+        B.geom('statue', sleeve, new THREE.Matrix4().makeScale(scale, scale, scale)
+          .setPosition(x - 0.16 * scale, 2.5 + 1.78 * scale, z + side * 0.39 * scale));
+      }
+    }
+    B.box('statue', cx - 0.58, 2.5, cz - 1, cx + 0.55, 5.4, cz + 1, { skip: 'tnsewb' });
+    figure(cx + 0.18, cz, 1);
+    figure(cx - 0.28, cz - 0.71, 0.59);
+    figure(cx - 0.34, cz + 0.67, 0.52);
     // stone urns either side (video A 0:20)
     for (const [ux, uz] of [[-77.5, -18], [-77.5, -36]]) {
       B.box('concrete', ux - 0.6, 0, uz - 0.6, ux + 0.6, 1.0, uz + 0.6);
@@ -494,7 +581,7 @@ window.LSC = window.LSC || {};
     B.box('white', -81, 0, 100.5, 88.5, 3.2, 101.2);
     // east retaining wall with the "La Salle College" lettering + crest
     B.box('white', 88, 0, 6, 89, 6.5, 101.2);
-    B.decal('wallSign', [[87.95, 2.6, T.cz + 12], [87.95, 2.6, T.cz - 12], [87.95, 5.6, T.cz - 12], [87.95, 5.6, T.cz + 12]], [-1, 0, 0]);
+    B.decal('wallSign', [[87.95, 2.6, T.cz - 12], [87.95, 2.6, T.cz + 12], [87.95, 5.6, T.cz + 12], [87.95, 5.6, T.cz - 12]], [-1, 0, 0]);
     // west boundary along La Salle Road: a retaining wall from the inner level up to
     // the road (which falls from ≈ +9 by the pool to ≈ +5 by the track, DTM) with a
     // white lattice parapet on top; the driveway gate (z −46..−35) is at road level

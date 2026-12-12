@@ -44,10 +44,11 @@ The campus is cut into a slope that rises to the north. Sampled on the DTM [V]:
   track 18–26 m (the lettered east wall is a retaining wall).
 - North of the pool block the ground jumps to **33–34 m** (y ≈ 19.5), so the 4-storey pool
   block backs into the hill.
-- Consequence for the building [V, video A 22 s + video B 19 s, counts agree with the DTM]: the
-  south face shows G + 1/F below the terrace, then 7 classroom floors; the **lower quad is at
-  the terrace level (y 8.5)** with an open ground floor and six gallery floors above it; the
-  upper-quad court is a half level higher (y ≈ 10.3, see Site layout 2). Model: `js/terrain.js` PADS.
+- **Storey count** [V, `lsc_facade_track_edb.jpg`, film A 6 s and 22 s, film B 19 s and 89 s]:
+  from the track, count the ground level, the stand, the open court level and five rows of
+  classroom windows (eight storeys). From the quadrangles, count the open level and five
+  galleries (six storeys). The half-level step between the quads does not add a storey.
+  The roof fascia and plant enclosures are excluded.
 
 ## Coordinate system (same as the model)
 
@@ -68,10 +69,10 @@ world (1.6, 58), model (2, 55.85) [V]. Camera yaw = compass heading (0 = N, 90 =
 
 ## Site layout
 
-1. **Main block (ring)** x −66..20, z −57..4 (≈ 86 × 61 m) [M]. Seven classroom floors over a
-   two-level podium: ground (open, columns) + 1/F, then 7 floors; counted on the facade
-   photos [V]. Model heights: G 0–4.5, 1/F 4.5–8.5, floors every 3.5 m, roof 33 [M; total
-   height is an estimate from the storey count, ±3 m].
+1. **Main block (ring)** x −66..18, z −57..4 (≈ 84 × 61 m) [M]. Two podium levels,
+   an open court storey and five classroom floors [V, see storey count above]. Model levels
+   [M] from track datum are 0 m, 4.5 m, 8.5 m (10.3 m at the court), first gallery at
+   13.5 m, then 3.9 m intervals up to the estimated roof height of 33 m (±3 m).
    **Not a plain square — pinwheel corners** [V, nadir video A ≈ 179–192 s, satellite, photos;
    positions M ±2 m]: each wing runs a little past the corner it meets. **All four arms are
    classroom wing ends, built alike** — classroom facades, main roof and cap, stepped
@@ -92,13 +93,13 @@ world (1.6, 58), model (2, 55.85) [V]. Camera yaw = compass heading (0 = N, 90 =
    - SW: the west wing continues south past the south face to z ≈ 9.5 (x −66..−52), on
      columns over the podium, roof at main-roof level, balconies on its east face; the crest
      is on a white panel high on its south end wall [M satellite, V photos].
-   - **Open ground storey round the void** [V, video B 94–100 s, 126–137 s]: column-lined
-     covered walkways under the first gallery (≈ 3–5 m headroom). The north wing is open
-     through to the pool deck, the east wing through to the east games courts (picnic tables);
-     the west and south wings have a colonnade along the void with rooms behind [extent M ±3 m].
-2. **Central void** x −49..2, z −43..−12 [M], ringed by open galleries (white slab edges,
-   railings) on most faces; some void faces are glazed classroom walls with blue-green
-   window bands instead [V, video A 22 s]. Split in two [V, satellite + video A 48 s]:
+   - **Open ground storey around the void** [V, film B 24–33 s, 84–89 s, 126–137 s,
+     user correction]. The court-level walkway opens towards the stands and the east games
+     courts. Modelled as column-supported space under all four wings. The precise locations
+     of enclosed service areas under the wings remain uncertain [?].
+2. **Central void** x −49..2, z −43..−12 [M], enclosed on all four sides by five
+   storeys of glazed corridors above the open colonnade [V, user correction, film A 22 s
+   and 49 s, film B 19 s and 85–92 s]. Split in two [V, satellite + video A 48 s]:
    - **Lower quadrangle** (west, x −49..−20): dark slate paving, metal tables and chairs,
      planters with timber kerbs and red/green shrubs, white umbrellas in places. Its centrepiece
      is a **granite flame-urn monument on a square stone plinth** [V, video A 22 s, 34 s] —
@@ -111,13 +112,15 @@ world (1.6, 58), model (2, 55.85) [V]. Camera yaw = compass heading (0 = N, 90 =
      (≈ 1.8 m, ten steps)** above the lower quad (≈ y 10.3; lower quad y 8.5) [V, video B 24 s,
      33 s; height ±0.5 m], green playing area, blue surround, red keys and centre circle,
      hoops at the N and S ends (long axis N–S). The court keeps a full-height colonnade under the
-     first gallery, so the void's ground storey is tall (≈ 5 m over the lower quad) and the six
-     gallery floors above are ≈ 3.25 m apart [M from video frames, ±0.5 m].
+     first gallery, so the void's ground storey is tall (≈ 5 m over the lower quad) and the five
+     gallery floors above are ≈ 3.9 m apart [M based on estimated roof height].
 3. **South facade** faces the track at z ≈ 4 [M]: white vertical fins and cream spandrels with
    window bands; green-painted podium bands (stand at 1/F with railings and blue seats); open
    ground floor; low bleachers along the track [V, photos].
 4. **Crest** on the south end wall of the SW arm (x −66..−52, z ≈ 9.5), high under the roof
-   cap, on a white panel [V, photos]. The arm stands on columns over an open ground level.
+   cap, on a white panel [V, photos]. The two white supports stand on the grey podium,
+   one storey below the crest wall [V, lsc_facade_track_edb.jpg, video A 6 s]. Their feet
+   are at terrace level (y ≈ 8.5 m), clear of the track-level facade [M].
 5. **Grey podium** west of the SW arm, x −80..−52, z −6..9, 2 storeys, dark grey [V photo,
    M position].
 6. **SE arm** — see the pinwheel corners above (rev 3.2 called its south end a stair tower).
@@ -148,6 +151,21 @@ world (1.6, 58), model (2, 55.85) [V]. Camera yaw = compass heading (0 = N, 90 =
     Nga Tsin Wai Road [V satellite].
 14. **Horizon**: Lion Rock ridge to the north / north-east [V, video B opening].
 
+## Visual checks against the local films
+
+- [V] The blank white crest panel extends to the open underside of the southwest arm
+  (track photo `lsc_facade_track_edb.jpg`, film A 6 s, film B 68 s). The south facade
+  has roughly ten major bays east of the panel [M, spacing about 8 m].
+- [V] The narrow verticals on the upper courtyard faces are window frames. The glass
+  runs above solid white panels and below a dark horizontal strip. The corridor lies
+  behind the glazing (film A 22 s, film B 85 s and 92 s). Pane spacing and tint are
+  approximate [?].
+- [V] Film A looks west along the pitch at 75 s and east at 105 s. The overhead pullback
+  starts over the urn at 178 s. By 195 s the pool is on screen left and the pitch on the right.
+- [V] Film B follows the stand at 36–39 s, crosses the pool at 110–123 s and returns to
+  the track at 138 s. The enclosed passages around 96–106 s and 126–132 s are approximated
+  by open walkways in the model [? exact indoor route].
+
 ## Colours (sampled from photos and video)
 
 - Facade white/cream #F2EEE2 / #E2DCC8; fins white; roof fascia dark grey #4B4E50.
@@ -159,8 +177,8 @@ world (1.6, 58), model (2, 55.85) [V]. Camera yaw = compass heading (0 = N, 90 =
 ## What rev 2 got wrong (for reference)
 
 - Scale 0.884× (downscaled image); own origin (SW corner, +Y north) instead of the model frame.
-- Main block 192 × 116 m → true ≈ 86 × 61 m. Height 26 m with 7 floors → 2-level podium +
-  7 floors, ≈ 33 m.
+- Main block 192 × 116 m → true ≈ 86 × 61 m. Height 26 m with 7 floors → 2 podium levels,
+  1 open court level and 5 upper floors, ≈ 33 m.
 - "Pool quad inside the ring at the NW" → the pool is north of the ring in its own enclosure.
 - "Central fountain/statue" in the courtyard → a granite flame-urn monument; the white statue
   is in the west garden.

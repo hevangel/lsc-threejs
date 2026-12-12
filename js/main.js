@@ -21,13 +21,15 @@ window.LSC = window.LSC || {};
 
   App.init = async function (opts) {
     opts = opts || {};
+    // r149 otherwise treats the sRGB palette as linear light.
+    THREE.ColorManagement.legacyMode = false;
     const host = document.getElementById('gl');
     const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: !!opts.preserve });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, opts.pixelRatio || 2));
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.outputEncoding = THREE.sRGBEncoding;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.05;
+    renderer.toneMappingExposure = 0.76;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     host.appendChild(renderer.domElement);
@@ -76,6 +78,7 @@ window.LSC = window.LSC || {};
   };
 
   App.setMode = function (m) {
+    if (App.mode === 'idle' && m !== 'idle') App.camera.clearViewOffset();
     App.mode = m;
     if (m === 'fly' || m === 'walk') {
       App.controls.enabled = true;
@@ -96,16 +99,22 @@ window.LSC = window.LSC || {};
   };
 
   App.loop = function () {
-    let last = performance.now();
+    let last = performance.now(), orbit = -0.55;
     const frame = (now) => {
       const dt = Math.min(0.05, (now - last) / 1000); last = now;
       if (App.mode === 'flyover' && App.flyover) App.flyover.update(dt);
       else if (App.mode === 'fly' || App.mode === 'walk') App.controls.update(dt);
       else if (App.mode === 'idle') { // landing backdrop: slow orbit
-        const t = now / 1000 * 0.03;
-        const p = new THREE.Vector3(-10 + Math.sin(t) * 210, 85, 10 + Math.cos(t) * 210);
-        App.camera.position.copy(p);
-        App.camera.lookAt(-15, 10, 5);
+        orbit += dt * 0.03;
+        const w = window.innerWidth, h = window.innerHeight;
+        // Centre the campus in the space beside the menu.
+        const inset = w >= 800 ? Math.min(460, w * 0.45) + w * 0.03 : 0;
+        App.camera.setViewOffset(w, h, -inset / 2, 0, w, h);
+        const radius = THREE.MathUtils.clamp(105 * h / (w - inset), 103, 120);
+        // Clear the residential tower just beyond the northeast corner.
+        const height = 73 + 35 * Math.pow(Math.max(0, Math.sin(orbit - 0.32)), 6);
+        App.camera.position.set(-15 + Math.sin(orbit) * radius, height, Math.cos(orbit) * radius);
+        App.camera.lookAt(-15, 12, 2);
       }
       if (LSC.UI) LSC.UI.frame(dt);
       App.render();
