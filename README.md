@@ -1,83 +1,73 @@
-# La Salle College · Voxel Campus — 喇沙書院
+# La Salle College 3D Campus · 喇沙書院
 
-A fan-made **voxel world of La Salle College** (18 La Salle Road, Kowloon Tong, Hong Kong) that
-runs entirely in your browser. Roam the campus on foot, fly over the sports ground, swim-side at
-the 50 m pool, watch the floodlights come on at night, or sit back for a guided cinematic tour —
-with Lion Rock on the horizon.
+A self-contained, browser-based Three.js model of La Salle College at 18 La Salle Road,
+Kowloon Tong, Hong Kong. The campus is reconstructed from local reference videos, satellite
+imagery, terrain data, photographs, and research notes.
 
-> *Fides et Opera* — founded 1932 by the De La Salle Brothers.
-> This is an unofficial, fan-made tribute and is not affiliated with La Salle College.
+> *Fides et Opera* · Founded in 1932 by the De La Salle Brothers.
+>
+> Fan-made tribute. Not affiliated with La Salle College.
 
-![mode](https://img.shields.io/badge/engine-Three.js%20r149-blue) ![deps](https://img.shields.io/badge/dependencies-zero-brightgreen) ![offline](https://img.shields.io/badge/runs-offline-success)
+## Try it
 
-## Quick start
+The site is published on [GitHub Pages](https://hevangel.github.io/lsc-threejs/).
 
-**Option A — just open it**
+To run locally, start a static server from the project directory:
 
-Double-click `index.html`. That's it — everything (including Three.js) is local, no internet
-needed.
+    node tools/dev-server.js .
 
-**Option B — tiny local server** (nicer URLs, no caching surprises)
+Then open <http://127.0.0.1:8137>. The server supports local reference video playback.
+The MP4 reference videos are gitignored and remain local. On GitHub Pages, flyovers use
+their YouTube copies.
 
-```bash
-node tools/dev-server.js .        # http://localhost:8137
-# or
-python -m http.server 8000        # http://localhost:8000
-```
+## Explore
 
-## Controls
+- **Fly freely** to move around the campus in flight mode.
+- **Walk** to explore at ground level.
+- **Auto flyover A** follows the school-song aerial film.
+- **Auto flyover B** follows the FPV drone film.
+
+Flyover playback, pausing, and seeking control the camera position. Press `Esc` or a movement
+key to take control.
 
 | Input | Action |
 |---|---|
-| `W A S D` / arrows | walk (click the view once to capture the mouse) |
-| `Shift` | sprint / fly fast |
-| `Space` | jump · fly up |
-| `C` / `Ctrl` | fly down |
-| `F` | switch walk ⇄ fly |
-| `T` | guided tour (press any move key to take over) |
-| `M` | campus map — click anywhere to teleport |
-| `P` | photo mode (hide the UI) |
-| `H` | help |
-| `Esc` | release the mouse / close panels |
+| `W A S D` or arrow keys | Move |
+| Mouse | Look around |
+| `Space` | Fly up or jump while walking |
+| `C` or `Ctrl` | Fly down |
+| `Shift` | Move faster |
+| `F` | Switch between walk and fly |
+| `1` / `2` | Start flyover A / B |
+| `Space` during a flyover | Pause or resume |
+| `H` | Open help |
+| `Esc` | Leave flyover or close help |
 
-The **time-of-day slider** (bottom centre) and the *time flows* checkbox drive a full 24 h cycle —
-try ~19:30 for golden windows and ~22:00 for floodlit night matches on the scoreboard.
+## Model and references
 
-## What to see
+The model uses metre-based world coordinates, a Lands Department digital terrain model, and
+batched Three.js geometry. It includes the classroom wings, two quadrangles, swimming pool,
+sports ground, nearby streets, buildings, and Lion Rock.
 
-- **The main building** — cream classroom slab with window bands, the white crest tower
-  (*Fides et Opera* crest painted on it), green ground-floor colonnade, and the De La Salle mural
-  on the north face.
-- **Sports ground** — red tartan track, full-size football pitch, long-jump sand, high-jump mats,
-  a working scoreboard and floodlight masts that light up at night.
-- **Swimming pool** in the courtyard quadrangle, with animated water.
-- **Statue plaza** — St. John Baptist de La Salle, school flags, flowerbeds, the main gate on
-  La Salle Road.
-- **Campus life** — 50 m pool deck, basketball court, tennis courts, the grotto, the Brothers'
-  House, gardens, wandering students, birds, KMB bus stops.
-- **The neighbourhood** — La Salle Primary School across the road, Kowloon Tsai Park, the public
-  sports ground, and Lion Rock watching over it all from the north.
+Local source material and measurements are in `reference/`. The main research record is
+[`reference/articles/RESEARCH_NOTES.md`](reference/articles/RESEARCH_NOTES.md). Reference
+videos and extracted frames are local files and are not included in Git.
 
-## Project layout
+## Project structure
 
-```
-index.html          front page (UI markup + script order)
-css/style.css       UI theme
-js/lib/three.min.js Three.js r149 (vendored)
-js/*.js             voxel engine, world data, sky, entities, controls, UI (see AGENTS.md)
-tools/dev-server.js dev static server (no caching)
-reference/          photos, articles and OSM data the model was built from
-```
+    index.html             App page and script loading order
+    css/style.css          Interface styling
+    js/lib/three.min.js    Vendored Three.js r149
+    js/                    Textures, geometry, terrain, campus, context, controls, flyovers
+    reference/             Local photos, data, videos, frames, and research notes
+    tools/dev-server.js    Local static development server
+    .github/workflows/     GitHub Pages deployment
+    AGENTS.md              Coordinates, architecture, and maintenance guidance
 
-`AGENTS.md` contains deep technical documentation (coordinate system, mesher, layout tables,
-sharp edges) for maintainers and AI agents.
+There is no build step or package dependency. JavaScript files are classic scripts loaded in
+order by `index.html`.
 
-## Credits & sources
+## Credits
 
-- Built with [Three.js](https://threejs.org) (vendored, MIT).
-- Campus layout derived from OpenStreetMap footprint data (ODbL) and public photographs —
-  all downloaded material is preserved in [`reference/`](reference/), with links and research
-  notes (`reference/links.md`, `reference/articles/RESEARCH_NOTES.md`).
-- History facts from the school's public history page and Wikipedia.
-
-*Fides et Opera.* 🏫
+- [Three.js](https://threejs.org), vendored under its MIT license.
+- Campus measurements and reconstruction from the repository's cited reference materials.
